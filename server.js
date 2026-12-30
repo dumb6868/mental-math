@@ -1,5 +1,5 @@
 "use strict";
-// 암산 마스터 랭킹 서버. 외부 패키지 없이 Node.js만으로 동작합니다.
+// mental health (암산 게임) 서버. 외부 패키지 없이 Node.js만으로 동작합니다.
 // 실행: node server.js  →  http://localhost:3000
 // 환경변수: PORT(포트), HOST(바인딩 주소), DATA_DIR(data.json 저장 폴더)
 const http = require("http");
@@ -192,4 +192,4 @@ http.createServer(async (req, res) => {
   } catch (e) {
     return fail(res, e.message === "too large" ? 413 : 400, e.message === "too large" ? "요청이 너무 커요." : "잘못된 요청이에요.");
   }
-}).listen(PORT, HOST, () => console.log(`암산 마스터 서버: http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`));
+}).listen(PORT, HOST, () => console.log(`mental health 서버: http://${HOST === "0.0.0.0" ? "localhost" : HOST}:${PORT}`));
