@@ -28,6 +28,8 @@ const ALL_OPT = ["digits", "ops", "type"];
 const MODES = {
   practice: { name: "연습",     blurb: "20문제를 풀고 통계 확인",           total: 20, uses: ALL_OPT, ranked: false,
               desc: "20문제를 풀고 점수와 통계를 확인합니다." },
+  tricks:   { name: "암산 트릭", blurb: "11 곱하기, 5로 끝나는 수의 제곱 같은 공식 배우기", total: 10, uses: [], ranked: false,
+              desc: "트릭을 골라 원리와 예시를 보고 10문제를 연습합니다. 막히면 힌트(H)를 볼 수 있고, 그 문제는 점수가 절반이 됩니다." },
   attack:   { name: "타임어택", blurb: "60초 안에 최대한 많이",             uses: ALL_OPT, ranked: true,
               desc: "60초 동안 최대한 많이 맞히세요. 5연속 정답마다 3초가 추가됩니다." },
   survival: { name: "서바이벌", blurb: "목숨 3개, 점점 짧아지는 제한시간",   uses: ALL_OPT, ranked: true,
@@ -50,7 +52,7 @@ const ATTACK_SEC = 60, LADDER_SEC = 90, LIVES = 3;
 const SURV_START = 10, SURV_MIN = 4, SURV_STEP = 0.3;
 const ARENA_H = 300, INV_H = 36;
 
-const cfg = { mode: "practice", digits: 2, ops: [...ALL_OPS], type: "basic", opp: "ai", aiLevel: "normal" };
+const cfg = { mode: "practice", digits: 2, ops: [...ALL_OPS], type: "basic", opp: "ai", aiLevel: "normal", trick: "x11" };
 
 // 대결 상대 종류와 AI 난이도
 const OPP_ITEMS = [["ai", "AI", ""], ["local", "같은 기기", ""], ["random", "랜덤 매칭", ""], ["invite", "친구 초대", ""]];

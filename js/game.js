@@ -5,6 +5,7 @@
 const bestKey = () =>
   cfg.mode === "daily" ? `mm_best_daily_${dateSeed()}` :
   cfg.mode === "ladder" ? "mm_best_ladder" :
+  cfg.mode === "tricks" ? `mm_best_tricks_${cfg.trick}` :
   `mm_best_${cfg.mode}_${cfg.digits}_${cfg.type}_${[...cfg.ops].sort().join("")}`;
 const loadBest = () => { try { return Number(localStorage.getItem(bestKey())) || 0; } catch { return 0; } };
 const saveBest = v => { try { localStorage.setItem(bestKey(), v); } catch {} };
@@ -18,6 +19,7 @@ const totalQ = () => MODES[cfg.mode].total || Infinity;
 const qLimit = () => Math.max(SURV_MIN, SURV_START - S.right * SURV_STEP);
 
 function generate() {
+  if (cfg.mode === "tricks") return makeTrickQuestion(cfg.trick);
   if (cfg.mode === "ladder") {
     const L = S.level, pos = L % 3;
     const ops = pos === 1 ? ["+", "-"] : pos === 2 ? ["+", "-", "×"] : ALL_OPS;
@@ -62,6 +64,8 @@ function startRound() {
     : m === "daily" ? `오늘의 문제 ${dateSeed()}` : m === "ladder" ? "레벨 1" : MODES[m].name;
   $("oppBox").classList.toggle("hidden", !versus);
   if (versus) renderOpp();
+  $("hintBtn").classList.toggle("hidden", m !== "tricks");
+  showSteps(null);
   $("fb").textContent = ""; $("combo").textContent = ""; $("hScore").textContent = 0; $("hQ").textContent = 0;
   $("arena").innerHTML = ""; $("ans").value = "";
   renderLives();
@@ -77,7 +81,8 @@ function startRound() {
 function nextQuestion() {
   S.asked++;
   S.cur = S.queue ? S.queue[S.asked - 1] : generate();
-  S.qStart = now();
+  S.qStart = now(); S.hinted = false;
+  showSteps(null);
   if (cfg.mode === "survival") S.qLimit = qLimit();
   const q = $("q"), len = S.cur.text.length;
   q.textContent = S.cur.text; q.className = "q";
@@ -119,14 +124,16 @@ function submit(kind) {
   const ok = kind === "auto" || (kind === "enter" && raw !== "" && Number(raw) === S.cur.ans);
   const fb = $("fb"), q = $("q");
   S.times.push(elapsed);
+  let explain = null;                                                 // 틀린 트릭 문제는 다음 문제 아래에 풀이 표시
 
   if (ok) {
     S.right++; S.combo++; S.bestCombo = Math.max(S.bestCombo, S.combo);
     const speed = Math.max(0, Math.round((8 - elapsed) * 10));        // 빨리 풀수록 보너스
     let gained = Math.round((100 * S.cur.digits + speed) * S.cur.factor * multiplier(S.combo));
     if (cfg.mode === "ladder") gained += S.level * 10;
+    if (S.hinted) gained = Math.round(gained / 2);                    // 힌트를 본 문제는 절반
     S.score += gained;
-    let msg = `+${gained}`;
+    let msg = `+${gained}${S.hinted ? " (힌트)" : ""}`;
     if (cfg.mode === "attack" && S.combo % 5 === 0) { S.bonus += 3; msg += " · 시간 +3초"; }
     if (cfg.mode === "ladder" && ++S.lvlProg >= 3 && S.level < 9) {
       S.level++; S.lvlProg = 0; S.maxLevel = Math.max(S.maxLevel, S.level); msg += ` · 레벨 ${S.level}`; beep(1000, 0.15);
@@ -136,7 +143,8 @@ function submit(kind) {
   } else {
     S.combo = 0;
     const mine = kind === "timeout" ? "시간 초과" : raw === "" ? "건너뜀" : raw;
-    S.wrong.push({ full: S.cur.full, mine });
+    S.wrong.push({ full: S.cur.full, mine, steps: S.cur.steps });
+    if (S.cur.steps) explain = S.cur;
     fb.innerHTML = `<span class="no">정답: ${S.cur.ans}${kind === "timeout" ? " (시간 초과)" : ""}</span>`;
     q.className = "q shake"; beep(180, 0.2, "sawtooth");
     if (cfg.mode === "survival") { S.lives--; renderLives(); }
@@ -150,6 +158,7 @@ function submit(kind) {
   if (S.asked >= totalQ()) return finish();
   if (cfg.mode === "survival" && S.lives <= 0) return finish();
   nextQuestion();
+  if (explain) showSteps(explain.steps, `방금 문제 풀이 · ${explain.full}`);
 }
 
 /* ---------- 침략자 모드 ---------- */
@@ -265,7 +274,8 @@ function finish(reason) {
   $("rBadges").innerHTML = badges.map(b => `<span>${b}</span>`).join("");
 
   $("rReview").innerHTML = S.wrong.length
-    ? S.wrong.map(w => `<div><span>${esc(w.full)}</span><span class="no">내 답: ${esc(w.mine)}</span></div>`).join("")
+    ? S.wrong.map(w => `<div class="rv"><p><span>${esc(w.full)}</span><span class="no">내 답: ${esc(w.mine)}</span></p>${
+        w.steps ? `<small>${w.steps.map(s => esc(s.replace(/^→\s*/, ""))).join(" → ")}</small>` : ""}</div>`).join("")
     : `<div><span class="ok">틀린 문제가 없어요.</span></div>`;
   beep(880, 0.25);
 }

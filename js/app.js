@@ -25,6 +25,7 @@ function renderSetup() {
   $("suMsg").textContent = "";
   refreshSetupInfo();
   renderDuelSetup();                                 // duel.js: 대결일 때 상대 선택 등 표시
+  renderTrickSetup();                                // tricks.js: 트릭 모드일 때 트릭 목록과 원리
 }
 function refreshSetupInfo() {
   const m = cfg.mode, board = rankBoard();
@@ -64,6 +65,7 @@ $("auSignup").onclick = () => authSubmit("signup");
 
 /* ---------- 입력 ---------- */
 $("ans").addEventListener("keydown", e => {
+  if ((e.key === "h" || e.key === "H" || e.key === "ㅗ") && cfg.mode === "tricks") { e.preventDefault(); return useHint(); }
   if (e.key !== "Enter") return;
   if (cfg.mode === "invaders") $("ans").value = ""; else submit("enter");
 });
