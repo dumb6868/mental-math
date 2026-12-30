@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>암산 마스터</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button id="mute">소리 켬</button>
+<div class="banner hidden" id="inviteBar">
+  <span id="inviteText"></span>
+  <div class="row2">
+    <button class="btn" id="inviteYes" style="margin:0">수락</button>
+    <button class="btn sub" id="inviteNo" style="margin:0">거절</button>
+  </div>
+</div>
+
+<main class="app">
+
+  <!-- 홈 -->
+  <section id="home" class="screen">
+    <div class="head">
+      <h1>암산 마스터</h1>
+      <div class="acct" id="acct"></div>
+    </div>
+    <p class="lead">모드를 선택하세요 <span id="onlineLine"></span></p>
+    <div class="modelist" id="modeList"></div>
+    <button class="btn sub" id="homeRank">랭킹 보기</button>
+  </section>
+
+  <!-- 모드 설정 -->
+  <section id="setup" class="screen hidden">
+    <div class="head"><button class="back" data-go="home">← 홈</button></div>
+    <h2 id="suName"></h2>
+    <p class="lead" id="suDesc"></p>
+    <div class="group hidden" id="gOpp">
+      <h3>상대</h3>
+      <div class="chips" id="optOpp"></div>
+      <p class="hint" id="oppMsg"></p>
+    </div>
+    <div class="group hidden" id="gAi"><h3>AI 난이도</h3><div class="chips" id="optAi"></div></div>
+    <div class="group hidden" id="gFriends"><h3>접속 중인 사람</h3><div class="friends" id="friendList"></div></div>
+    <p class="hint hidden" id="randomNote">랜덤 매칭은 두 자리 · 사칙연산 전체 · 랜덤 유형으로 고정됩니다.</p>
+    <div class="group" id="gDigits"><h3>자릿수</h3><div class="chips" id="optDigits"></div></div>
+    <div class="group" id="gOps"><h3>연산</h3><div class="chips" id="optOps"></div></div>
+    <div class="group" id="gType"><h3>문제 유형</h3><div class="chips" id="optType"></div></div>
+    <p class="hint" id="suRank"></p>
+    <p class="hint" id="suBest"></p>
+    <p class="hint no" id="suMsg"></p>
+    <button class="btn" id="go">시작</button>
+  </section>
+
+  <!-- 상대 기다리기 -->
+  <section id="wait" class="screen hidden">
+    <h2 id="waitTitle"></h2>
+    <p class="lead" id="waitDesc"></p>
+    <div class="spinner"></div>
+    <button class="btn sub" id="waitCancel">취소 (Esc)</button>
+  </section>
+
+  <!-- 게임 -->
+  <section id="game" class="screen hidden">
+    <div class="head">
+      <button class="back" id="quit">← 그만하기</button>
+      <span class="tag" id="tag"></span>
+    </div>
+    <div class="hud">
+      <div><span id="lQ">문제</span><b id="hQ">0</b></div>
+      <div><span>점수</span><b id="hScore">0</b></div>
+      <div><span id="lT">시간</span><b id="hTime">-</b></div>
+    </div>
+    <div class="bar" id="bar"><div id="barFill"></div></div>
+    <div class="opp hidden" id="oppBox">
+      <span id="oppName"></span>
+      <div class="bar"><div id="oppFill"></div></div>
+      <span id="oppInfo"></span>
+    </div>
+    <div class="lives" id="lives"></div>
+    <div id="arena" class="hidden"></div>
+    <div class="combo" id="combo"></div>
+    <div class="q" id="q"></div>
+    <input id="ans" type="text" inputmode="numeric" autocomplete="off" placeholder="정답을 입력하세요 (Enter: 건너뛰기)">
+    <div id="fb"></div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="screen hidden">
+    <div class="center strong" id="rTitle"></div>
+    <div class="big" id="rScore">0</div>
+    <div class="center" id="rGrade"></div>
+    <div class="center" id="rNew"></div>
+    <div class="rank" id="rRank"></div>
+    <div class="badges" id="rBadges"></div>
+    <div class="stats">
+      <div class="stat"><span>정답률</span><b id="rAcc"></b></div>
+      <div class="stat"><span>평균 풀이 시간</span><b id="rAvg"></b></div>
+      <div class="stat"><span>최고 연속 정답</span><b id="rStreak"></b></div>
+      <div class="stat"><span>정답 / 푼 문제</span><b id="rCount"></b></div>
+    </div>
+    <h3>틀린 문제</h3>
+    <div class="review" id="rReview"></div>
+    <button class="btn" id="again">다시 하기</button>
+    <div class="row2">
+      <button class="btn sub" id="toSetup">설정 변경</button>
+      <button class="btn sub" id="toRank">랭킹</button>
+      <button class="btn sub" id="toHome">홈으로</button>
+    </div>
+  </section>
+
+  <!-- 랭킹 -->
+  <section id="ranking" class="screen hidden">
+    <div class="head"><button class="back" data-back="ranking">← 뒤로</button></div>
+    <h2>랭킹</h2>
+    <div class="chips" id="rkMode"></div>
+    <div class="group" id="rkDigitsBox"><h3>자릿수</h3><div class="chips" id="rkDigits"></div></div>
+    <div class="group" id="rkTypeBox"><h3>문제 유형</h3><div class="chips" id="rkType"></div></div>
+    <div id="rkBody" class="rkbody"></div>
+  </section>
+
+  <!-- 로그인 / 회원가입 -->
+  <section id="auth" class="screen hidden">
+    <div class="head"><button class="back" data-back="auth">← 뒤로</button></div>
+    <h2>로그인 / 회원가입</h2>
+    <p class="lead">랭킹에 기록을 남기려면 계정이 필요합니다.</p>
+    <input class="field" id="auName" placeholder="아이디 (2~12자, 한글·영문·숫자·_)" maxlength="12" autocomplete="username">
+    <input class="field" id="auPw" type="password" placeholder="비밀번호 (6자 이상)" maxlength="64" autocomplete="current-password">
+    <div class="err" id="auErr"></div>
+    <div class="row2">
+      <button class="btn" id="auLogin" style="margin:0">로그인</button>
+      <button class="btn sub" id="auSignup" style="margin:0">회원가입</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/common.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/account.js"></script>
+<script src="js/game.js"></script>
+<script src="js/duel.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "mental-math",
+  "version": "1.0.0",
+  "description": "암산 게임: 여러 모드, 랭킹, 실시간 대결",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
