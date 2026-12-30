@@ -33,9 +33,9 @@ const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString("hex");
 const USER_RE = /^[A-Za-z0-9가-힣_]{2,12}$/;
 const today = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 
-function send(res, code, body, type = "application/json; charset=utf-8") {
+function send(res, code, body, type = "application/json; charset=utf-8", cache = "no-store") {
   res.writeHead(code, {
-    "Content-Type": type, "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+    "Content-Type": type, "Cache-Control": cache, "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
   });
   res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -172,6 +172,11 @@ function staticFile(p) {
     const f = path.join(__dirname, "js", m[1]);
     if (fs.existsSync(f)) return { path: f, type: "text/javascript; charset=utf-8" };
   }
+  const fm = /^\/fonts\/(Pretendard-[A-Za-z]+\.subset\.woff2)$/.exec(p);
+  if (fm) {
+    const f = path.join(__dirname, "fonts", fm[1]);
+    if (fs.existsSync(f)) return { path: f, type: "font/woff2", cache: "public, max-age=604800" };
+  }
   return null;
 }
 
@@ -181,7 +186,7 @@ http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/")) return await api(req, res, url);
     if (req.method === "GET") {
       const file = staticFile(url.pathname);
-      if (file) return send(res, 200, fs.readFileSync(file.path), file.type);
+      if (file) return send(res, 200, fs.readFileSync(file.path), file.type, file.cache);
     }
     return fail(res, 404, "Not found");
   } catch (e) {
