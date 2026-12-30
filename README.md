@@ -15,6 +15,19 @@ npm start
 
 ## 배포
 
+GitHub Pages에서는 화면만 뜨고 회원가입, 로그인, 랭킹, 사람 대결이 동작하지 않습니다(`server.js`가 실행되지 않음). 이 기능까지 쓰려면 Node 서버를 실행해 주는 곳에 배포해야 합니다.
+
+### Render (render.yaml 포함)
+
+1. https://dashboard.render.com 에 GitHub 계정으로 로그인합니다.
+2. **New → Blueprint**를 누르고 이 저장소(`dumb6868/mental-math`)를 고릅니다. GitHub 접근 권한을 묻으면 이 저장소를 허용합니다.
+3. 설정 확인 화면에서 **Apply**(또는 Deploy Blueprint)를 누릅니다.
+4. 배포가 끝나면 `https://mental-math-xxxx.onrender.com` 같은 주소가 생깁니다. 이후 `main`에 푸시하면 자동으로 다시 배포됩니다.
+
+무료 플랜은 재배포·재시작마다 계정과 랭킹이 초기화되고, 한동안 접속이 없으면 잠들었다가 첫 접속 때 깨어나느라 느립니다. 데이터를 유지하려면 `render.yaml`의 주석대로 유료 플랜과 디스크를 켜세요.
+
+### 다른 호스팅
+
 시작 명령은 `npm start`입니다. 빌드 단계는 없습니다.
 
 | 환경변수 | 설명 | 기본값 |

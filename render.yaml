@@ -1,0 +1,25 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# 대시보드에서 New → Blueprint → 이 저장소를 고르면 아래 설정으로 서비스가 만들어집니다.
+services:
+  - type: web
+    name: mental-math
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeployTrigger: commit   # main에 푸시하면 자동 재배포
+
+    # ── 계정·랭킹을 유지하려면 (유료 플랜 필요) ─────────────────────
+    # 무료 플랜은 재배포·재시작(절전 후 깨어날 때 포함)마다 파일이 지워져서
+    # data.json(계정, 랭킹)이 초기화됩니다. 유지하려면 아래 주석을 풀고
+    # 위의 plan: free 를 지우세요.
+    #
+    # plan: 0.5c-512mb         # 가장 작은 유료 플랜
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # envVars:
+    #   - key: DATA_DIR
+    #     value: /var/data
